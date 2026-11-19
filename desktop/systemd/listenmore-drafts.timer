@@ -1,9 +1,10 @@
 [Unit]
-Description=ListenMore daily check, 03:05 (drafts only when a book was finished)
+Description=ListenMore weekly check, Sunday 12:00 (drafts only when a book was finished)
 
 [Timer]
-# 03:05, after the TWM cycle's 23:00-03:00 window (Wade, 2026-10-23: no other models in that window)
-OnCalendar=*-*-* 03:05:00
+# Weekly, Sunday noon (Wade approved review 2, 2026-11-19): 0 candidates on every night since it started on 10-11,
+# and it calls no model when nothing is new. Noon keeps it out of the early-morning cluster and the TWM night.
+OnCalendar=Sun *-*-* 12:00:00
 Persistent=true
 
 [Install]
