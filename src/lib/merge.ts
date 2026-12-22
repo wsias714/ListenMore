@@ -59,7 +59,9 @@ export function mergeLibraries(local: LibraryData, remote: LibraryData): Library
     else if (b) delete deleted[id];
   }
 
-  const loose = unionNotes(local.looseNotes, remote.looseNotes);
+  // A note filed to a book on either side is no longer loose, whatever the other copy still says.
+  const filed = new Set([...local.books, ...remote.books].flatMap((b) => (b.notes ?? []).map((n) => n.id)));
+  const loose = unionNotes(local.looseNotes, remote.looseNotes).filter((n) => !filed.has(n.id));
   const applied = [...new Set([...(remote.inboxApplied ?? []), ...(local.inboxApplied ?? [])])].slice(-300);
   const books = [...byId.values()];
   // The later explicit choice of "current book" wins (null means "none", on purpose).

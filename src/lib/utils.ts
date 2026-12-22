@@ -2,7 +2,9 @@ import type { Book } from "../types";
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
-export const today = () => new Date().toISOString().slice(0, 10);
+/** The phone's own date: the UTC one is already tomorrow from 4 pm in California. */
+export const today = (d: Date = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export const daysSince = (d: string | null | undefined): number | null =>
   d ? Math.floor((Date.now() - new Date(d + "T12:00:00").getTime()) / 86400000) : null;

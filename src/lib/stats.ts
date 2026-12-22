@@ -1,4 +1,5 @@
 import type { Book } from "../types";
+import { today } from "./utils.ts";
 
 export interface CountRow {
   label: string;
@@ -72,7 +73,7 @@ export function computeLibraryStats(books: Book[]): LibraryStats {
     }
   }
 
-  const currentQuarterKey = quarterKey(new Date().toISOString().slice(0, 10));
+  const currentQuarterKey = quarterKey(today());
 
   return {
     totalBooks: books.length,

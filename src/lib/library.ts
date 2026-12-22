@@ -1,5 +1,5 @@
 import type { Book, DraftsFile, LibraryData, Note } from "../types.ts";
-import { blankBook, uid } from "./utils.ts";
+import { blankBook, today, uid } from "./utils.ts";
 
 /** Apply a books update, stamping `updated` on whatever changed and tombstoning deletes. */
 export function withBooks(lib: LibraryData, next: Book[]): LibraryData {
@@ -40,7 +40,7 @@ export function finishBook(lib: LibraryData, id: string, when: Date = new Date()
   const next = withBooks(
     lib,
     lib.books.map((b) =>
-      b.id === id ? { ...b, status: "finished" as const, dateFinished: when.toISOString().slice(0, 10), finishedAt: when.toISOString() } : b,
+      b.id === id ? { ...b, status: "finished" as const, dateFinished: today(when), finishedAt: when.toISOString() } : b,
     ),
   );
   return next.currentBookId === id ? withCurrent(next, next.books.find((b) => b.status === "listening")?.id ?? null) : next;

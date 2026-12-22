@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mergeLibraries, routeNotes, sameLibrary } from "./merge.ts";
+import { finishBook } from "./library.ts";
 import type { Book, LibraryData, Note } from "../types.ts";
 
 const book = (id: string, over: Partial<Book> = {}): Book => ({
@@ -83,4 +84,18 @@ test("clearing the current book (finishing it) is not undone by a stale remote",
   assert.equal(mergeLibraries(remote, local).currentBookId, null);
   const newerRemote = lib([book("a")], { currentBookId: "a", currentAt: "2026-10-03T00:00:00Z" });
   assert.equal(mergeLibraries(local, newerRemote).currentBookId, "a");
+});
+
+test("a loose note filed to a book does not come back as loose from the other copy", () => {
+  const n = note("n1", "2026-02-01T01:00:00Z");
+  const filed = lib([book("a", { notes: [n], updated: "2026-03-01T00:00:00Z" })]);
+  const stale = lib([book("a")], { looseNotes: [n] });
+  assert.equal(mergeLibraries(filed, stale).looseNotes, undefined);
+  assert.equal(mergeLibraries(stale, filed).looseNotes, undefined);
+});
+
+test("a book finished in the evening is dated that day, not tomorrow", () => {
+  process.env.TZ = "America/Los_Angeles";
+  const m = finishBook(lib([book("a", { status: "listening" })]), "a", new Date("2027-01-01T02:00:00Z"));
+  assert.equal(m.books[0].dateFinished, "2026-12-31");
 });
