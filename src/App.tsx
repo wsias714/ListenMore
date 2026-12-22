@@ -292,6 +292,17 @@ export default function App() {
         </div>
       </div>
 
+      {sync.expired && (
+        <div style={{ ...wrap, paddingTop: 14 }}>
+          <div role="alert" style={{ display: "flex", alignItems: "center", gap: 12, background: C.surfaceHi, border: `1px solid ${C.rose}`, borderRadius: 8, padding: "12px 14px", font: `500 14px/1.4 ${body}` }}>
+            <span style={{ flex: 1 }}>Dropbox sign-in expired. Your notes are saved on this phone and will sync after you reconnect.</span>
+            <button onClick={sync.reconnect} style={{ background: C.rose, border: "none", borderRadius: 6, color: C.bg, cursor: "pointer", padding: "10px 12px", font: `700 14px ${body}` }}>
+              Reconnect
+            </button>
+          </div>
+        </div>
+      )}
+
       {toast && (
         <div
           className="safe-bottom"
