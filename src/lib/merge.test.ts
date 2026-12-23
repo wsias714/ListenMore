@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mergeLibraries, routeNotes, sameLibrary } from "./merge.ts";
+import { addMissingBooks, mergeLibraries, restoreBooks, routeNotes, sameLibrary } from "./merge.ts";
 import { finishBook } from "./library.ts";
 import type { Book, LibraryData, Note } from "../types.ts";
 
@@ -98,4 +98,23 @@ test("a book finished in the evening is dated that day, not tomorrow", () => {
   process.env.TZ = "America/Los_Angeles";
   const m = finishBook(lib([book("a", { status: "listening" })]), "a", new Date("2027-01-01T02:00:00Z"));
   assert.equal(m.books[0].dateFinished, "2026-12-31");
+});
+
+test("restoring an older backup keeps notes and reviews logged since it", () => {
+  const now = book("x", {
+    thesis: "edited", notes: [note("n1", "2026-12-01T00:00:00Z"), note("n2", "2027-01-01T00:00:00Z")],
+    reviews: [{ date: "2027-01-02", type: "APPLY", note: "new" }],
+  });
+  const backup = book("x", { thesis: "backed up", notes: [note("n1", "2026-12-01T00:00:00Z")] });
+  const out = restoreBooks([now, book("y")], [backup, book("z")], "2027-01-03T00:00:00Z");
+  assert.deepEqual(out.map((b) => b.id), ["x", "y", "z"]);
+  assert.equal(out[0].thesis, "backed up");
+  assert.deepEqual(out[0].notes?.map((n) => n.id), ["n1", "n2"]);
+  assert.equal(out[0].reviews.length, 1);
+});
+
+test("loading the starter library again leaves edited books alone", () => {
+  const mine = book("seed-a", { thesis: "my edit" });
+  const out = addMissingBooks([mine], [book("seed-a", { thesis: "starter" }), book("seed-b")]);
+  assert.deepEqual(out.map((b) => [b.id, b.thesis]), [["seed-a", "my edit"], ["seed-b", ""]]);
 });

@@ -3,6 +3,7 @@ import { C, body, display, mono } from "./constants";
 import { blankBook, today, uid } from "./lib/utils";
 import { loadLibrary, saveLibrary } from "./lib/storage";
 import { finishBook, isListening, newNote, readyDrafts, startBook as startBookLib, withBooks, withCurrent } from "./lib/library";
+import { addMissingBooks, restoreBooks } from "./lib/merge";
 import { useSync } from "./lib/useSync";
 import { NoteSheet } from "./components/NoteSheet";
 import { DraftReview } from "./components/DraftReview";
@@ -179,11 +180,7 @@ export default function App() {
       .then((imported) => {
         // Restore brings books back (and wins over older copies); it never deletes what's here.
         const stamp = new Date().toISOString();
-        setBooks((prev) => {
-          const byId = new Map(prev.map((b) => [b.id, b]));
-          for (const b of imported) byId.set(b.id, { ...b, updated: stamp });
-          return [...byId.values()];
-        });
+        setBooks((prev) => restoreBooks(prev, imported, stamp));
         flash(`Restored ${imported.length} books.`);
       })
       .catch((err: Error) => flash(err.message));
@@ -193,12 +190,9 @@ export default function App() {
   const loadStarterLibrary = () => {
     fetchSeedBooks()
       .then((seed) => {
-        setBooks((prev) => {
-          const byId = new Map(prev.map((b) => [b.id, b]));
-          for (const b of seed) byId.set(b.id, b);
-          return [...byId.values()];
-        });
-        flash(`Loaded ${seed.length} starter books.`);
+        setBooks((prev) => addMissingBooks(prev, seed));
+        const added = addMissingBooks(books, seed).length - books.length;
+        flash(added ? `Loaded ${added} starter book${added === 1 ? "" : "s"}.` : "The starter books are already here.");
       })
       .catch((err: Error) => flash(err.message));
   };

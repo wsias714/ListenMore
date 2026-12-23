@@ -40,6 +40,23 @@ export function mergeBook(a: Book, b: Book): Book {
   };
 }
 
+/** Restore from a backup: the backup's fields win, but notes and reviews logged since it are kept. */
+export function restoreBooks(prev: Book[], imported: Book[], stamp: string): Book[] {
+  const byId = new Map(prev.map((b) => [b.id, b]));
+  for (const b of imported) {
+    const restored = { ...b, updated: stamp };
+    const have = byId.get(b.id);
+    byId.set(b.id, have ? mergeBook(have, restored) : restored);
+  }
+  return [...byId.values()];
+}
+
+/** Add only books that aren't here yet, so loading the starter library again can't overwrite edited ones. */
+export function addMissingBooks(prev: Book[], seed: Book[]): Book[] {
+  const have = new Set(prev.map((b) => b.id));
+  return [...prev, ...seed.filter((b) => !have.has(b.id))];
+}
+
 export function mergeLibraries(local: LibraryData, remote: LibraryData): LibraryData {
   const deleted: Record<string, string> = { ...(remote.deleted ?? {}) };
   for (const [id, ts] of Object.entries(local.deleted ?? {})) {
