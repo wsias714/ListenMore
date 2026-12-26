@@ -13,3 +13,9 @@ test("a 401 or a refused refresh is an auth error; a network failure is not", ()
 test("describeError is short and readable", () => {
   assert.match(describeError({ status: 429, error: { error_summary: "too_many_requests/" } }), /HTTP 429: too_many_requests/);
 });
+
+test("a circular Dropbox error does not mask auth detection", () => {
+  const error: { error_summary: string; self?: unknown } = { error_summary: "invalid_grant" };
+  error.self = error;
+  assert.equal(isAuthError({ status: 400, error }), true);
+});

@@ -7,7 +7,9 @@ export const summary = (e: unknown) => (e as DbxError)?.error?.error_summary ?? 
 /** The stored login no longer works (revoked, or Dropbox refused the refresh), as opposed to a network blip. */
 export const isAuthError = (e: unknown) => {
   const st = (e as DbxError)?.status;
-  const msg = `${summary(e)} ${(e as Error)?.message ?? ""} ${JSON.stringify((e as DbxError)?.error ?? "")}`;
+  let detail = "";
+  try { detail = JSON.stringify((e as DbxError)?.error ?? ""); } catch { /* SDK errors can contain circular references. */ }
+  const msg = `${summary(e)} ${(e as Error)?.message ?? ""} ${detail}`;
   return st === 401 || /invalid_grant|invalid_access_token|expired_access_token|invalid_client|\b401\b/.test(msg);
 };
 /** Something a person can read: the HTTP status and Dropbox's own summary when there is one. */
