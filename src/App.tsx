@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { C, body, display, mono } from "./constants";
 import { blankBook, today, uid } from "./lib/utils";
 import { loadLibrary, saveLibrary } from "./lib/storage";
-import { finishBook, isListening, newNote, readyDrafts, startBook as startBookLib, withBooks, withCurrent } from "./lib/library";
+import { claimStarterBooks, finishBook, isListening, newNote, readyDrafts, startBook as startBookLib, withBooks, withCurrent } from "./lib/library";
 import { addMissingBooks, restoreBooks } from "./lib/merge";
 import { useSync } from "./lib/useSync";
 import { NoteSheet } from "./components/NoteSheet";
@@ -47,6 +47,10 @@ const loadSnooze = (): Record<string, string> => {
 export default function App() {
   const [lib, setLib] = useState<LibraryData>(() => loadLibrary());
   const books = lib.books;
+  const latestBooks = useRef(books);
+  useEffect(() => {
+    latestBooks.current = books;
+  }, [books]);
   const setBooks = useCallback((f: (prev: Book[]) => Book[]) => setLib((l) => withBooks(l, f(l.books))), []);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [tab, setTab] = useState<Tab>("now");
@@ -190,8 +194,8 @@ export default function App() {
   const loadStarterLibrary = () => {
     fetchSeedBooks()
       .then((seed) => {
+        const added = claimStarterBooks(latestBooks, seed);
         setBooks((prev) => addMissingBooks(prev, seed));
-        const added = addMissingBooks(books, seed).length - books.length;
         flash(added ? `Loaded ${added} starter book${added === 1 ? "" : "s"}.` : "The starter books are already here.");
       })
       .catch((err: Error) => flash(err.message));
