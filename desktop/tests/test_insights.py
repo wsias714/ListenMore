@@ -3,7 +3,7 @@ import os
 import sys
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -64,6 +64,19 @@ class InsightsTests(unittest.TestCase):
             {'date': '2026-10-15', 'title': 'File payroll form', 'hint': 'no thread started'}) + '\n'
             + json.dumps({'date': '2026-09-01', 'title': 'too old'}) + '\n')
         (self.daily / '2026-10-16.md').write_text('## Friction and repeated corrections\n\n- abc · run it yourself\n')
+
+    def test_the_timer_fires_on_a_day_that_writes_saturdays_insight(self):
+        """The timer moved to Sundays on 11-19 and no insight was written for six weeks: only Fri/Sat runs wrote one."""
+        timer = Path(__file__).resolve().parent.parent / 'systemd' / 'listenmore-drafts.timer'
+        days = [ln.split('=', 1)[1].split()[0] for ln in timer.read_text().splitlines() if ln.startswith('OnCalendar=')]
+        self.assertTrue(days)
+        self.lib([book('b1', topApplication='do it')])
+        week = {(d := date(2026, 12, 27) + timedelta(days=i)).strftime('%a'): d for i in range(7)}    # Sun 27th to Sat 2nd
+        for day in days:
+            with mock.patch.object(self.ins.lm, 'run_json', return_value=None):
+                r = self.ins.generate(week[day])
+            self.assertNotIn('skipped', r)
+            self.assertEqual(r['for_day'], '2027-01-02')
 
     def test_target_saturday(self):
         self.assertEqual(self.ins.target_saturday(date(2026, 10, 16)), date(2026, 10, 17))  # Fri

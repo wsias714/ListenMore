@@ -16,8 +16,8 @@ trusted from the model). With no week digest the model gives an evergreen struct
 instead (never skipped). If the model is unavailable the file carries plain "lines" built from the
 stored thesis/application instead, which Bench still reads.
 
-Only generates on Fri/Sat, and only if that Saturday's file is missing, so the nightly
-timer can call it every night and it costs one Haiku call a week.
+Generates on Fri, Sat or Sun for the coming Saturday, and only if that Saturday's file is missing, so it
+costs one Haiku call a week. The timer runs Sundays: the file waits six days for Saturday's email.
 
   insights.py [--force] [--dry-run]
 """
@@ -180,8 +180,8 @@ def verified_quotes(quotes, brief_obj: dict) -> list[str]:
 
 def generate(today: date, dry: bool = False, force: bool = False) -> dict:
     sat = target_saturday(today)
-    if not force and today.weekday() not in (4, 5):
-        return {'ok': True, 'skipped': 'only generates Friday/Saturday'}
+    if not force and today.weekday() not in (4, 5, 6):
+        return {'ok': True, 'skipped': 'only generates Friday to Sunday'}
     if not force and OUT.exists():
         try:
             if json.loads(OUT.read_text()).get('for_day') == sat.isoformat():
@@ -205,7 +205,7 @@ def generate(today: date, dry: bool = False, force: bool = False) -> dict:
     chosen = pick(books, sat)
     b = chosen[0]
     bf = brief(b, today)
-    digest = week_digest(sat)
+    digest = week_digest(min(sat, today))    # the week so far, never days still to come
     kind = 'week' if digest else 'evergreen'
     title = b['title'] + (f" by {b['author']}" if b.get('author') else '')
     payload = {'for_day': sat.isoformat(), 'generated': datetime.now(timezone.utc).isoformat(timespec='seconds'),

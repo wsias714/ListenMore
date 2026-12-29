@@ -6,8 +6,9 @@ export const uid = () => Math.random().toString(36).slice(2, 10);
 export const today = (d: Date = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
+/** Calendar days, so it reads the same all day (0 = today); rounding takes out the hour a clock change adds. */
 export const daysSince = (d: string | null | undefined): number | null =>
-  d ? Math.floor((Date.now() - new Date(d + "T12:00:00").getTime()) / 86400000) : null;
+  d ? Math.round((new Date(today(new Date(Date.now())) + "T12:00:00").getTime() - new Date(d + "T12:00:00").getTime()) / 86400000) : null;
 
 export const fmt = (d: string | null | undefined): string =>
   d

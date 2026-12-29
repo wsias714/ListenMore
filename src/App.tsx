@@ -136,7 +136,7 @@ export default function App() {
 
   const markFinished = (id: string) => {
     setLib((l) => finishBook(l, id));
-    flash("Finished. The draft reflection arrives tomorrow morning.");
+    flash("Finished. The draft reflection arrives on Sunday.");
   };
 
   /** Finished: with no notes there's nothing to draft from, so ask for one line first. */

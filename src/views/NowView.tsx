@@ -162,7 +162,7 @@ export function NowView({
               >
                 <div style={{ font: `700 16px/1.3 ${display}`, color: C.text }}>{b.title}</div>
                 <div style={{ font: `400 13px/1.4 ${body}`, color: C.muted }}>
-                  {b.notes!.length} note{b.notes!.length === 1 ? "" : "s"} · the draft arrives tomorrow morning
+                  {b.notes!.length} note{b.notes!.length === 1 ? "" : "s"} · the draft arrives on Sunday
                 </div>
               </button>
             ))}

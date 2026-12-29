@@ -71,9 +71,9 @@ Open the home-screen app → tap the sync label at top right ("sync off") → pa
   Notes land on the book you last captured to (the "current" book); if none is current they
   wait on Now as loose notes, filed with one tap.
 
-## Daily check (desktop)
+## Weekly check (desktop)
 
-`desktop/` — systemd user timer `listenmore-drafts.timer`, every day 02:30 (`Persistent=true`, catches up if the machine was off). Most nights nothing is newly finished and Haiku is not called; insights stay weekly (Fri/Sat gate in `insights.py`).
+`desktop/` — systemd user timer `listenmore-drafts.timer`, Sundays 12:00 (`Persistent=true`, catches up if the machine was off). That run also writes the coming Saturday's insight (`insights.py` writes on Friday, Saturday or Sunday). If no book was newly finished, no draft is made.
 Install/refresh: `desktop/install.sh`. Logs: `~/.local/state/listenmore/jobs.log`.
 
 - `draft_job.py`: for books that are finished, have notes, and no accepted/self-written
