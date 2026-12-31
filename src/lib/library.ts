@@ -1,5 +1,14 @@
 import type { Book, DraftsFile, LibraryData, Note } from "../types.ts";
 import { blankBook, today, uid } from "./utils.ts";
+import { addMissingBooks } from "./merge.ts";
+
+/** How many starter books are really new. `latest` is the newest list, not the one from the tap, and is
+ *  updated here so a second load that resolves before the next render counts nothing twice. */
+export function claimStarterBooks(latest: { current: Book[] }, seed: Book[]): number {
+  const before = latest.current.length;
+  latest.current = addMissingBooks(latest.current, seed);
+  return latest.current.length - before;
+}
 
 /** Apply a books update, stamping `updated` on whatever changed and tombstoning deletes. */
 export function withBooks(lib: LibraryData, next: Book[]): LibraryData {
